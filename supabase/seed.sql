@@ -416,3 +416,88 @@ insert into diagnostics (
    ],
    "disclaimer": "This analysis was produced by an AI model. It has not been tested on physical hardware. Always verify on your actual circuit before powering up."
  }'::jsonb);
+
+-- ============================================================
+-- SEED ADDITION — electronics-spec-v2.md Section 5.2
+-- 9 new digital logic / 7-segment components
+-- UUID group 0009 = Logic ICs, 000A = new displays
+-- ============================================================
+
+-- New components
+insert into components (
+  id, name, category, type, description, unit,
+  lab_code, logic_voltage, five_v_tolerant,
+  i2c_addresses, has_onboard_pullup, interfaces, max_current_ma
+) values
+
+('00000000-0000-0000-0009-000000000001',
+ '74HC00 Quad 2-In NAND', 'Logic IC', 'reusable',
+ 'Universal gate; tie all unused inputs to GND/VCC.',
+ 'pcs', 'LOG-01', 3.3, false,
+ '{}', false, ARRAY['Digital'], 25),
+
+('00000000-0000-0000-0009-000000000002',
+ '74LS00 Quad 2-In NAND', 'Logic IC', 'reusable',
+ 'Fails at 3.3V; incompatible directly with 74HC inputs without a pull-up.',
+ 'pcs', 'LOG-02', 5.0, false,
+ '{}', false, ARRAY['Digital'], 8),
+
+('00000000-0000-0000-0009-000000000003',
+ '74HC74 Dual D Flip-Flop', 'Sequential IC', 'reusable',
+ 'Tie unused PRE_N / CLR_N to VCC; debounce button CLK.',
+ 'pcs', 'LOG-03', 3.3, false,
+ '{}', false, ARRAY['Digital'], 25),
+
+('00000000-0000-0000-0009-000000000004',
+ '74LS76 Dual JK Flip-Flop', 'Sequential IC', 'reusable',
+ 'Non-standard power pins: VCC=Pin 5, GND=Pin 13. 5V only.',
+ 'pcs', 'LOG-04', 5.0, false,
+ '{}', false, ARRAY['Digital'], 8),
+
+('00000000-0000-0000-0009-000000000005',
+ '74LS47 BCD-to-7-Seg Decoder', 'IC', 'reusable',
+ 'Common Anode ONLY; active-LOW open-collector outputs; tie LT_N / BI_N / RBI_N HIGH.',
+ 'pcs', 'LOG-05', 5.0, false,
+ '{}', false, ARRAY['Digital'], 24),
+
+('00000000-0000-0000-0009-000000000006',
+ 'CD4511 BCD-to-7-Seg Decoder', 'IC', 'reusable',
+ 'Common Cathode ONLY; active-HIGH outputs; tie LT_N / BL_N HIGH, LE LOW.',
+ 'pcs', 'LOG-06', 3.3, false,
+ '{}', false, ARRAY['Digital'], 25),
+
+('00000000-0000-0000-0009-000000000007',
+ 'NE555 Precision Timer', 'Timing IC', 'reusable',
+ 'Generates clean clock pulses for Flip-Flop demos; place 10 nF on Pin 5.',
+ 'pcs', 'LOG-07', 5.0, false,
+ '{}', false, ARRAY['Digital'], 200),
+
+('00000000-0000-0000-000A-000000000001',
+ '7-Segment Display (CC)', 'Display', 'reusable',
+ 'Common Cathode; COM pins to GND; requires 7x 220-330 Ohm resistors + CD4511.',
+ 'pcs', 'DSP-05', 3.3, false,
+ '{}', false, ARRAY['Digital'], 20),
+
+('00000000-0000-0000-000A-000000000002',
+ '7-Segment Display (CA)', 'Display', 'reusable',
+ 'Common Anode; COM pins to VCC; requires 7x 220-330 Ohm resistors + 74LS47.',
+ 'pcs', 'DSP-06', 3.3, false,
+ '{}', false, ARRAY['Digital'], 20);
+
+-- Opening stock for new components
+insert into stock_movements (component_id, quantity_delta, event_type, reference_id, note) values
+('00000000-0000-0000-0009-000000000001',  30, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01'),
+('00000000-0000-0000-0009-000000000002',  25, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01'),
+('00000000-0000-0000-0009-000000000003',  20, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01'),
+('00000000-0000-0000-0009-000000000004',  15, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01'),
+('00000000-0000-0000-0009-000000000005',  15, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01'),
+('00000000-0000-0000-0009-000000000006',  15, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01'),
+('00000000-0000-0000-0009-000000000007',  25, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01'),
+('00000000-0000-0000-000A-000000000001',  25, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01'),
+('00000000-0000-0000-000A-000000000002',  25, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01');
+
+-- New substitutes for digital logic components (SUB-13..15)
+insert into substitutes (component_name, substitute_name, compatibility_note) values
+('74HC00 Quad 2-In NAND',       '74LS00 Quad 2-In NAND',       'HARDWARE_MOD_REQUIRED: same DIP-14 pinout but 74LS requires 5V strictly; add 2.2 kOhm pull-up on output for 74HC interfacing. Lost: 3.3V compatibility.'),
+('74HC74 Dual D Flip-Flop',     '74LS76 Dual JK Flip-Flop',    'HARDWARE_MOD_REQUIRED: different pinout (DIP-14 to DIP-16, VCC=Pin5, GND=Pin13); add inverter K=NOT J to emulate D-FF; falls-edge triggered; 5V only.'),
+('7-Segment Display (CA)',       '7-Segment Display (CC)',       'HARDWARE_MOD_REQUIRED: common pin moves from VCC to GND; switch decoder from 74LS47 to CD4511; tie CD4511 LE to GND. Gained: 3V-15V supply range.');

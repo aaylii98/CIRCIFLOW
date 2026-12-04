@@ -1,0 +1,133 @@
+[
+  {
+    "ruleId": "FLOATING_CMOS_INPUT",
+    "category": "DIGITAL_LOGIC_SAFETY",
+    "appliesToComponents": [
+      "LOG-01",
+      "LOG-03"
+    ],
+    "appliesToFamilies": [
+      "74HC",
+      "CD4"
+    ],
+    "severity": "CRITICAL",
+    "connectionState": "UNCONNECTED",
+    "message": "Unused or floating inputs on CMOS logic ICs (e.g., unused gates on a 74HC00 Quad NAND) oscillate randomly, causing excessive supply current, overheating, and erratic outputs.",
+    "fixSuggestion": "Tie all unused CMOS inputs directly to GND or VCC (never leave floating). Unused outputs must remain unconnected."
+  },
+  {
+    "ruleId": "FF_FLOATING_ASYNC_CTRL",
+    "category": "DIGITAL_LOGIC_SAFETY",
+    "appliesToComponents": [
+      "LOG-03",
+      "LOG-04"
+    ],
+    "affectedPins": [
+      "PRE_N",
+      "CLR_N"
+    ],
+    "severity": "CRITICAL",
+    "connectionState": "UNCONNECTED",
+    "message": "Active-LOW asynchronous control pins (PRE_N/SET_N and CLR_N/RST_N) left unconnected or tied LOW lock the flip-flop output permanently and ignore the CLK edge.",
+    "fixSuggestion": "Tie unused active-LOW PRE_N and CLR_N pins to VCC (through 10 kOhm or directly). Never tie both LOW simultaneously (invalid state)."
+  },
+  {
+    "ruleId": "FF_UNDEBOUNCED_CLOCK",
+    "category": "DIGITAL_LOGIC_SAFETY",
+    "appliesToComponents": [
+      "LOG-03",
+      "LOG-04"
+    ],
+    "affectedPins": [
+      "CLK"
+    ],
+    "severity": "WARNING",
+    "connectionState": "BUTTON_DIRECT",
+    "message": "Connecting a mechanical tactile button directly to a Flip-Flop or counter CLK pin produces 5-20 ms contact bounce, triggering multiple false clock edges per press.",
+    "fixSuggestion": "Add an RC debounce filter (10 kOhm + 100 nF) followed by a Schmitt Trigger (74HC14) or an SR latch debouncer (two NAND gates)."
+  },
+  {
+    "ruleId": "SEVEN_SEG_NO_RESISTOR",
+    "category": "DIGITAL_LOGIC_SAFETY",
+    "appliesToComponents": [
+      "DSP-05",
+      "DSP-06"
+    ],
+    "severity": "CRITICAL",
+    "connectionState": "NO_SERIES_RESISTOR",
+    "message": "Driving 7-segment LEDs directly from a decoder (74LS47, CD4511) or MCU without current-limiting resistors burns both the LED segments and the driver outputs.",
+    "fixSuggestion": "Place one 220 Ohm to 330 Ohm resistor in series with each segment line (a through g, plus dp)."
+  },
+  {
+    "ruleId": "SEVEN_SEG_SINGLE_COM_RES",
+    "category": "DIGITAL_LOGIC_SAFETY",
+    "appliesToComponents": [
+      "DSP-05",
+      "DSP-06"
+    ],
+    "severity": "WARNING",
+    "connectionState": "SINGLE_COMMON_RESISTOR",
+    "message": "Using a single shared resistor on the Common Cathode/Anode pin causes severe brightness variation: displaying '1' (2 segments) is bright while '8' (7 segments) becomes very dim.",
+    "fixSuggestion": "Move from 1 shared common resistor to 7 individual segment resistors (220 Ohm to 330 Ohm each)."
+  },
+  {
+    "ruleId": "SEVEN_SEG_POLARITY_MISMATCH",
+    "category": "DIGITAL_LOGIC_COMPAT",
+    "severity": "CRITICAL",
+    "condition": {
+      "anyOf": [
+        {
+          "driverId": "LOG-05",
+          "displayId": "DSP-05"
+        },
+        {
+          "driverId": "LOG-06",
+          "displayId": "DSP-06"
+        }
+      ]
+    },
+    "message": "7-Segment display polarity does not match the BCD decoder output type. 74LS47 (active-LOW open-collector) works only with Common Anode displays. CD4511 (active-HIGH) works only with Common Cathode displays.",
+    "fixSuggestion": "Pair 74LS47 (LOG-05) with a Common Anode display (DSP-06), or pair CD4511 (LOG-06) with a Common Cathode display (DSP-05)."
+  },
+  {
+    "ruleId": "TTL_CMOS_LOGIC_MISMATCH",
+    "category": "DIGITAL_LOGIC_COMPAT",
+    "severity": "WARNING",
+    "driverFamily": "74LS",
+    "receiverFamily": "74HC",
+    "message": "A 74LS (TTL) HIGH output can be as low as 2.7 V, which falls below the 74HC (CMOS at 5V) VIH(min) threshold of 3.5 V, causing unreliable logic reads.",
+    "fixSuggestion": "Use the 74HCT series (TTL-compatible CMOS) or add a 2.2 kOhm pull-up resistor to 5V on the 74LS output."
+  },
+  {
+    "ruleId": "TTL_SUPPLY_UNDERVOLTAGE",
+    "category": "DIGITAL_LOGIC_SAFETY",
+    "appliesToComponents": [
+      "LOG-02",
+      "LOG-04",
+      "LOG-05"
+    ],
+    "appliesToFamilies": [
+      "74LS"
+    ],
+    "supplyVoltageMin": 4.75,
+    "severity": "CRITICAL",
+    "message": "74LS series ICs strictly require 4.75V to 5.25V. Powering a 74LS00 or 74LS47 from an ESP32/Pico 3.3V rail causes complete failure.",
+    "fixSuggestion": "Power 74LS ICs from 5V (with level shifting to 3.3V MCUs), or switch to the 74HC series (operates from 2V to 6V)."
+  },
+  {
+    "ruleId": "MISSING_IC_DECOUPLING",
+    "category": "DIGITAL_LOGIC_SAFETY",
+    "appliesToComponents": [
+      "LOG-01",
+      "LOG-02",
+      "LOG-03",
+      "LOG-04",
+      "LOG-05",
+      "LOG-06",
+      "LOG-07"
+    ],
+    "severity": "INFO",
+    "message": "Fast switching edges in counters and flip-flops inject power-rail glitches that cause false clocking or random resets on breadboards.",
+    "fixSuggestion": "Place a 100 nF (0.1 uF) ceramic decoupling capacitor directly across the VCC and GND pins of every logic IC."
+  }
+]

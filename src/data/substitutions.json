@@ -6,10 +6,10 @@
     "class": "CODE_AND_PIN_CHANGE",
     "caveats": [
       "Pins change: GPIO0/45/46 are strapping pins on the S3.",
-      "Octal PSRAM variant: GPIO33–37 are reserved and cannot be used.",
-      "ADC2 (GPIO11–20) does not work while Wi-Fi is active."
+      "Octal PSRAM variant: GPIO33\u201337 are reserved and cannot be used.",
+      "ADC2 (GPIO11\u201320) does not work while Wi-Fi is active."
     ],
-    "softwareImpact": "RISC-V → Xtensa LX7 board profile; I2C/SPI pin definitions must be updated in code.",
+    "softwareImpact": "RISC-V \u2192 Xtensa LX7 board profile; I2C/SPI pin definitions must be updated in code.",
     "lost": "Wi-Fi 6, Zigbee/Thread support.",
     "gained": "Dual core, 8 MB PSRAM, USB OTG."
   },
@@ -19,14 +19,14 @@
     "substitute": "ESP32-WROOM-32 DevKit V1",
     "class": "CODE_AND_PIN_CHANGE",
     "caveats": [
-      "GPIO34–39 are input-only and have no internal pull-up/pull-down.",
+      "GPIO34\u201339 are input-only and have no internal pull-up/pull-down.",
       "GPIO12 pulled HIGH at boot prevents startup.",
       "ADC2 does not work while Wi-Fi is on.",
       "A CP2102/CH340 USB-UART driver may be required."
     ],
     "softwareImpact": "Pin mapping changes; a CP2102/CH340 driver is required; RISC-V code will not compile for Xtensa.",
     "lost": "Wi-Fi 6, Zigbee, BLE 5, Native USB.",
-    "gained": "Bluetooth Classic, 2× 8-bit DAC."
+    "gained": "Bluetooth Classic, 2\u00d7 8-bit DAC."
   },
   {
     "id": "SUB-03",
@@ -47,9 +47,9 @@
     "substitute": "Raspberry Pi Pico (RP2040)",
     "class": "HARDWARE_MOD_REQUIRED",
     "caveats": [
-      "CRITICAL: 5V logic → 3.3V logic! HC-SR04, MQ-2 or 16×2 LCD connected directly will permanently damage the Pico.",
+      "CRITICAL: 5V logic \u2192 3.3V logic! HC-SR04, MQ-2 or 16\u00d72 LCD connected directly will permanently damage the Pico.",
       "A logic level shifter is mandatory for any 5V peripheral.",
-      "Only 3 ADC pins available (GP26–GP28)."
+      "Only 3 ADC pins available (GP26\u2013GP28)."
     ],
     "softwareImpact": "arduino-pico core or MicroPython required; AVR register-level code will not run.",
     "lost": "5V signal compatibility, 6 ADC channels.",
@@ -62,7 +62,7 @@
     "class": "PARTIAL_FEATURE_LOSS",
     "caveats": [
       "Pinout, 3.3V supply and I2C addresses (0x76/0x77) are identical.",
-      "BMP280 Chip ID is 0x58; BME280 library expects 0x60 — the library must be switched."
+      "BMP280 Chip ID is 0x58; BME280 library expects 0x60 \u2014 the library must be switched."
     ],
     "softwareImpact": "Change library from BME280 to BMP280; remove all humidity reads from code.",
     "lost": "Humidity measurement capability.",
@@ -75,7 +75,7 @@
     "class": "CODE_AND_PIN_CHANGE",
     "caveats": [
       "No 5V ECHO voltage divider needed; connects directly to 3.3V I2C.",
-      "Default I2C address is 0x29 — check for conflicts with other devices."
+      "Default I2C address is 0x29 \u2014 check for conflicts with other devices."
     ],
     "softwareImpact": "Replace pulseIn() TRIG/ECHO logic with Adafruit_VL53L0X I2C library.",
     "lost": "Maximum range (4 m HC-SR04 vs ~1.5 m VL53L0X); performance drops in direct sunlight.",
@@ -87,12 +87,12 @@
     "substitute": "DS18B20 Waterproof",
     "class": "HARDWARE_MOD_REQUIRED",
     "caveats": [
-      "An external 4.7 kΩ pull-up resistor on the data line is mandatory.",
+      "An external 4.7 k\u03a9 pull-up resistor on the data line is mandatory.",
       "DS18B20 is suitable for liquid-contact temperature measurement."
     ],
     "softwareImpact": "Replace DHT.h with OneWire + DallasTemperature libraries.",
     "lost": "Humidity measurement.",
-    "gained": "±0.5 °C temperature accuracy, waterproof enclosure, multiple sensors on one wire."
+    "gained": "\u00b10.5 \u00b0C temperature accuracy, waterproof enclosure, multiple sensors on one wire."
   },
   {
     "id": "SUB-08",
@@ -126,13 +126,13 @@
     "substitute": "IRLZ44N N-MOSFET",
     "class": "PARTIAL_FEATURE_LOSS",
     "caveats": [
-      "One direction only — the MOSFET is not an H-bridge; motor reversal is not possible without additional circuitry.",
-      "10 kΩ gate-to-source pull-down + 220 Ω series gate resistor are mandatory.",
+      "One direction only \u2014 the MOSFET is not an H-bridge; motor reversal is not possible without additional circuitry.",
+      "10 k\u03a9 gate-to-source pull-down + 220 \u03a9 series gate resistor are mandatory.",
       "1N4007 flyback diode across the motor terminals is mandatory."
     ],
-    "softwareImpact": "Single PWM pin is sufficient instead of 2 direction pins + 1 ENA (IN1/IN2/ENA pattern → single PWM).",
+    "softwareImpact": "Single PWM pin is sufficient instead of 2 direction pins + 1 ENA (IN1/IN2/ENA pattern \u2192 single PWM).",
     "lost": "Motor direction reversal (no H-bridge function).",
-    "gained": "Eliminates the 2–3V BJT voltage drop and heat; high efficiency PWM control."
+    "gained": "Eliminates the 2\u20133V BJT voltage drop and heat; high efficiency PWM control."
   },
   {
     "id": "SUB-11",
@@ -140,7 +140,7 @@
     "substitute": "IRLZ44N N-MOSFET",
     "class": "PARTIAL_FEATURE_LOSS",
     "caveats": [
-      "FOR DC LOADS ONLY — absolutely cannot be used with 220V AC mains.",
+      "FOR DC LOADS ONLY \u2014 absolutely cannot be used with 220V AC mains.",
       "A flyback diode is mandatory on any inductive DC load (motor, solenoid).",
       "Logic is Active-HIGH instead of Active-LOW."
     ],
@@ -151,14 +151,56 @@
   {
     "id": "SUB-12",
     "outOfStock": "4-Ch Level Shifter (BSS138)",
-    "substitute": "1 kΩ + 2 kΩ Resistor Divider",
+    "substitute": "1 k\u03a9 + 2 k\u03a9 Resistor Divider",
     "class": "PARTIAL_FEATURE_LOSS",
     "caveats": [
-      "One-directional 5V → 3.3V conversion ONLY (suitable for ECHO, UART RX).",
+      "One-directional 5V \u2192 3.3V conversion ONLY (suitable for ECHO, UART RX).",
       "Will NOT work on bidirectional lines such as I2C SDA/SCL."
     ],
     "softwareImpact": "No software change required.",
     "lost": "Bidirectional communication support, high-speed signal compatibility.",
     "gained": "Zero-cost instant lab solution using resistors already in stock."
+  },
+  {
+    "id": "SUB-13",
+    "outOfStock": "74HC00 Quad 2-In NAND",
+    "substitute": "74LS00 Quad 2-In NAND",
+    "class": "HARDWARE_MOD_REQUIRED",
+    "caveats": [
+      "Pinout is identical (DIP-14), but 74LS00 strictly requires 5V; it fails at 3.3V.",
+      "Cannot reliably drive downstream 74HC inputs without a 2.2 kOhm pull-up to 5V on its output."
+    ],
+    "softwareImpact": "No software change required; the logic function is identical.",
+    "lost": "3.3V ESP32/Pico compatibility; lower static power draw.",
+    "gained": "Identical pinout drop-in at 5V logic levels."
+  },
+  {
+    "id": "SUB-14",
+    "outOfStock": "74HC74 Dual D Flip-Flop",
+    "substitute": "74LS76 Dual JK Flip-Flop",
+    "class": "HARDWARE_MOD_REQUIRED",
+    "caveats": [
+      "Completely different pinout: DIP-14 (74HC74) to DIP-16 (74LS76).",
+      "74LS76 has non-standard power pins: VCC=Pin 5, GND=Pin 13.",
+      "Add an inverter between J and K inputs (K = NOT J) to emulate D Flip-Flop behaviour.",
+      "Triggers on falling clock edge instead of rising edge; requires a 5V supply."
+    ],
+    "softwareImpact": "No software (MCU code) change, but circuit must be rewired and clock edge polarity must be accounted for.",
+    "lost": "Positive-edge triggering; 3.3V compatibility; compact DIP-14 footprint.",
+    "gained": "Available as JK flip-flop for more complex sequential logic experiments."
+  },
+  {
+    "id": "SUB-15",
+    "outOfStock": "7-Segment Display (CA)",
+    "substitute": "7-Segment Display (CC)",
+    "class": "HARDWARE_MOD_REQUIRED",
+    "caveats": [
+      "The common pin moves from VCC (Common Anode) to GND (Common Cathode).",
+      "Must switch decoder from 74LS47 (LOG-05) to CD4511 (LOG-06).",
+      "Tie CD4511 LE (Latch Enable) pin to GND for transparent (non-latched) operation."
+    ],
+    "softwareImpact": "If MCU-driven directly, all segment bits must be inverted (active-LOW to active-HIGH).",
+    "lost": "Compatibility with 74LS47 decoder.",
+    "gained": "Wide voltage support (3V to 15V) with CD4511; built-in BCD latch; cleanly blanks invalid codes 10-15."
   }
 ]

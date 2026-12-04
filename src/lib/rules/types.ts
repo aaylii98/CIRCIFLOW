@@ -98,6 +98,52 @@ export interface ComponentUsage {
    * is declared, MISSING_COMMON_GND fires.
    */
   independentPowerSupply?: boolean;
+  /**
+   * Lab code from the inventory (e.g. "LOG-01", "DSP-05").
+   * Used by digital logic rules to identify specific IC families.
+   */
+  labCode?: string;
+  /**
+   * IC logic family name, e.g. "74HC", "74LS", "CD4".
+   * Used for TTL_CMOS_LOGIC_MISMATCH and TTL_SUPPLY_UNDERVOLTAGE checks.
+   */
+  icFamily?: string;
+  /**
+   * Whether unused inputs on this CMOS IC are left floating.
+   * Triggers FLOATING_CMOS_INPUT when true.
+   */
+  hasFloatingInputs?: boolean;
+  /**
+   * Whether async control pins (PRE_N / CLR_N) on a flip-flop are unconnected.
+   * Triggers FF_FLOATING_ASYNC_CTRL when true.
+   */
+  hasFloatingAsyncCtrl?: boolean;
+  /**
+   * Whether a mechanical button is wired directly to the CLK pin of a flip-flop.
+   * Triggers FF_UNDEBOUNCED_CLOCK when true.
+   */
+  hasUndebouncedClock?: boolean;
+  /**
+   * Whether this 7-segment display is driven without individual segment resistors.
+   * Triggers SEVEN_SEG_NO_RESISTOR when true.
+   */
+  hasNoSegmentResistors?: boolean;
+  /**
+   * Whether a single shared resistor is used on the common pin instead of
+   * individual per-segment resistors. Triggers SEVEN_SEG_SINGLE_COM_RES.
+   */
+  hasSingleCommonResistor?: boolean;
+  /**
+   * Display polarity type: "CA" = Common Anode, "CC" = Common Cathode.
+   * Used with the driver's outputPolarity for SEVEN_SEG_POLARITY_MISMATCH.
+   */
+  displayPolarity?: "CA" | "CC";
+  /**
+   * BCD decoder output polarity: "active_low" (74LS47) or "active_high" (CD4511).
+   * Paired with displayPolarity to detect SEVEN_SEG_POLARITY_MISMATCH.
+   */
+  decoderOutputPolarity?: "active_low" | "active_high";
+
 }
 
 export interface PinAssignment {
