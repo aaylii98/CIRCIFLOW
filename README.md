@@ -1,36 +1,94 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CIRCIFLOW
+
+**From the first component to the final working project.**
+
+CIRCIFLOW is an intelligent engineering laboratory management platform that connects electronic component inventory, student projects, component reservations, and engineering assistance in one workspace.
+
+## The Problem
+
+Engineering students often manage laboratory resources, project requirements, and technical troubleshooting separately. This can lead to wasted time, unclear component availability, and disconnected project information.
+
+## Our Solution
+
+CIRCIFLOW brings these workflows together:
+
+- **Dashboard:** A central overview of laboratory activity.
+- **Inventory:** Organize and track electronic components.
+- **Projects:** Create electronics projects and define their component requirements.
+- **Reservations:** Track component reservations and availability.
+- **Engineering AI:** Get technical assistance with electronics projects and troubleshooting.
+- **History:** Keep project and diagnostic information organized.
+
+## Technology Stack
+
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- Supabase
+- Gemini API
+- Kiro
+
+*The list above should reflect the technologies actually used in this submission.*
 
 ## Getting Started
 
-First, run the development server:
+### Requirements
+
+- Node.js
+- npm
+- A Supabase project, if using the database features
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd circiflow
+npm install
+```
+
+Create a `.env.local` file and add the environment variables required by the application. Never commit API keys or credentials.
+
+Start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+```
 
-## Learn More
+## Demonstration
 
-To learn more about Next.js, take a look at the following resources:
+The project demonstration video is available here:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+YOUTUBE_DEMO_URL
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The deployed application is available here:
 
-## Deploy on Vercel
+DEPLOYED_APPLICATION_URL
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Kiro Usage
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Kiro was used as the primary AI-assisted development environment for planning and building CIRCIFLOW. The repository includes the `.kiro` directory containing project-related Kiro configuration and artifacts.
+
+See the `.kiro` directory for the actual files and development workflow.
+
+## Project Category
+
+Frankenstein — combining laboratory inventory management, electronics project management, and engineering assistance into one connected application.
+
+## License
+
+This project is released under the MIT License. See [LICENSE](LICENSE) for details.
+
+---
+
+Built for Kiroween 2026.
