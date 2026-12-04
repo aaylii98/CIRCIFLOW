@@ -43,3 +43,30 @@ table { border-collapse: collapse; width: 100%; }
 th { text-align: left; padding: .6rem .9rem; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; border-bottom: 1px solid var(--border); }
 td { padding: .65rem .9rem; border-bottom: 1px solid var(--border); font-size: .9rem; }
 tr:last-child td { border-bottom: none; }
+
+/* ===== Ghost Lab palette from the CIRCIFLOW logo ===== */
+:root {
+  --orange: #A78BFA;
+  --purple: #C4B5FD;
+  --surface: #0D1445;
+  --card: #0D1445;
+  --border: #2A2F7A;
+  --muted: #9CA3E0;
+  --bg: #050B2E;
+  --background: #050B2E;
+}
+html, body { background: #050B2E !important; color: #EDE9FE; }
+.card {
+  background: #0D1445 !important;
+  border: 1px solid #2A2F7A !important;
+  border-radius: 16px !important;
+  box-shadow: 0 0 22px rgba(139,92,246,.18);
+}
+.btn-primary {
+  background: #8B5CF6 !important;
+  color: #fff !important;
+  border-radius: 999px !important;
+  box-shadow: 0 0 18px rgba(139,92,246,.65);
+}
+.btn-primary:hover { box-shadow: 0 0 28px rgba(167,139,250,.9); }
+select, input, textarea { background: #08104A; color: #EDE9FE; border: 1px solid #2A2F7A; border-radius: 10px; }
