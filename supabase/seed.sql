@@ -1,18 +1,13 @@
--- ============================================================
--- CIRCIFLOW Ghost Lab — Seed Data (electronics-spec-en.md)
--- 36 components from Section 2, substitutes from Section 3,
--- 2 demo projects, 3 diagnostic sessions (one per rule type).
--- Run AFTER schema.sql.
--- ============================================================
+
 
 -- ── Truncate in child → parent order (idempotent re-runs) ───
-truncate table diagnostics         restart identity cascade;
-truncate table reservations        restart identity cascade;
-truncate table project_components  restart identity cascade;
-truncate table projects            restart identity cascade;
-truncate table substitutes         restart identity cascade;
-truncate table stock_movements     restart identity cascade;
-truncate table components          restart identity cascade;
+truncate table diagnostics cascade;
+truncate table reservations cascade;
+truncate table project_components cascade;
+truncate table projects cascade;
+truncate table substitutes cascade;
+truncate table stock_movements cascade;
+truncate table components cascade;
 
 -- ============================================================
 -- INSERT: components (36 rows — Section 2 of spec)
@@ -430,55 +425,55 @@ insert into components (
   i2c_addresses, has_onboard_pullup, interfaces, max_current_ma
 ) values
 
-('00000000-0000-0000-0009-000000000001',
+('00000000-0000-0000-000b-000000000001',
  '74HC00 Quad 2-In NAND', 'Logic IC', 'reusable',
  'Universal gate; tie all unused inputs to GND/VCC.',
  'pcs', 'LOG-01', 3.3, false,
  '{}', false, ARRAY['Digital'], 25),
 
-('00000000-0000-0000-0009-000000000002',
+('00000000-0000-0000-000b-000000000002',
  '74LS00 Quad 2-In NAND', 'Logic IC', 'reusable',
  'Fails at 3.3V; incompatible directly with 74HC inputs without a pull-up.',
  'pcs', 'LOG-02', 5.0, false,
  '{}', false, ARRAY['Digital'], 8),
 
-('00000000-0000-0000-0009-000000000003',
+('00000000-0000-0000-000b-000000000003',
  '74HC74 Dual D Flip-Flop', 'Sequential IC', 'reusable',
  'Tie unused PRE_N / CLR_N to VCC; debounce button CLK.',
  'pcs', 'LOG-03', 3.3, false,
  '{}', false, ARRAY['Digital'], 25),
 
-('00000000-0000-0000-0009-000000000004',
+('00000000-0000-0000-000b-000000000004',
  '74LS76 Dual JK Flip-Flop', 'Sequential IC', 'reusable',
  'Non-standard power pins: VCC=Pin 5, GND=Pin 13. 5V only.',
  'pcs', 'LOG-04', 5.0, false,
  '{}', false, ARRAY['Digital'], 8),
 
-('00000000-0000-0000-0009-000000000005',
+('00000000-0000-0000-000b-000000000005',
  '74LS47 BCD-to-7-Seg Decoder', 'IC', 'reusable',
  'Common Anode ONLY; active-LOW open-collector outputs; tie LT_N / BI_N / RBI_N HIGH.',
  'pcs', 'LOG-05', 5.0, false,
  '{}', false, ARRAY['Digital'], 24),
 
-('00000000-0000-0000-0009-000000000006',
+('00000000-0000-0000-000b-000000000006',
  'CD4511 BCD-to-7-Seg Decoder', 'IC', 'reusable',
  'Common Cathode ONLY; active-HIGH outputs; tie LT_N / BL_N HIGH, LE LOW.',
  'pcs', 'LOG-06', 3.3, false,
  '{}', false, ARRAY['Digital'], 25),
 
-('00000000-0000-0000-0009-000000000007',
+('00000000-0000-0000-000b-000000000007',
  'NE555 Precision Timer', 'Timing IC', 'reusable',
  'Generates clean clock pulses for Flip-Flop demos; place 10 nF on Pin 5.',
  'pcs', 'LOG-07', 5.0, false,
  '{}', false, ARRAY['Digital'], 200),
 
-('00000000-0000-0000-000A-000000000001',
+('00000000-0000-0000-000c-000000000001',
  '7-Segment Display (CC)', 'Display', 'reusable',
  'Common Cathode; COM pins to GND; requires 7x 220-330 Ohm resistors + CD4511.',
  'pcs', 'DSP-05', 3.3, false,
  '{}', false, ARRAY['Digital'], 20),
 
-('00000000-0000-0000-000A-000000000002',
+('00000000-0000-0000-000c-000000000002',
  '7-Segment Display (CA)', 'Display', 'reusable',
  'Common Anode; COM pins to VCC; requires 7x 220-330 Ohm resistors + 74LS47.',
  'pcs', 'DSP-06', 3.3, false,
@@ -486,15 +481,15 @@ insert into components (
 
 -- Opening stock for new components
 insert into stock_movements (component_id, quantity_delta, event_type, reference_id, note) values
-('00000000-0000-0000-0009-000000000001',  30, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01'),
-('00000000-0000-0000-0009-000000000002',  25, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01'),
-('00000000-0000-0000-0009-000000000003',  20, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01'),
-('00000000-0000-0000-0009-000000000004',  15, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01'),
-('00000000-0000-0000-0009-000000000005',  15, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01'),
-('00000000-0000-0000-0009-000000000006',  15, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01'),
-('00000000-0000-0000-0009-000000000007',  25, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01'),
-('00000000-0000-0000-000A-000000000001',  25, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01'),
-('00000000-0000-0000-000A-000000000002',  25, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01');
+('00000000-0000-0000-000b-000000000001',  30, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01'),
+('00000000-0000-0000-000b-000000000002',  25, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01'),
+('00000000-0000-0000-000b-000000000003',  20, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01'),
+('00000000-0000-0000-000b-000000000004',  15, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01'),
+('00000000-0000-0000-000b-000000000005',  15, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01'),
+('00000000-0000-0000-000b-000000000006',  15, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01'),
+('00000000-0000-0000-000b-000000000007',  25, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01'),
+('00000000-0000-0000-000c-000000000001',  25, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01'),
+('00000000-0000-0000-000c-000000000002',  25, 'initial_stock', null, 'Opening stock — lab restock v2 2025-01');
 
 -- New substitutes for digital logic components (SUB-13..15)
 insert into substitutes (component_name, substitute_name, compatibility_note) values

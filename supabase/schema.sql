@@ -116,24 +116,7 @@ create table if not exists substitutes (
   unique (component_name, substitute_name)
 );
 
--- ============================================================
--- VIEW: component_availability
--- Convenience view that joins components with computed available_quantity.
--- Use this in every query that needs current stock levels.
--- ============================================================
-create or replace view component_availability as
-  select
-    c.id,
-    c.name,
-    c.category,
-    c.type,
-    c.description,
-    c.unit,
-    c.created_at,
-    coalesce(sum(sm.quantity_delta), 0)::integer as available_quantity
-  from components c
-  left join stock_movements sm on sm.component_id = c.id
-  group by c.id;
+
 
 -- ============================================================
 -- FUNCTION: reserve_components(p_project_id uuid)
