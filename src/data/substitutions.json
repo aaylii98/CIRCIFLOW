@@ -1,0 +1,164 @@
+[
+  {
+    "id": "SUB-01",
+    "outOfStock": "ESP32-C6 DevKitC-1",
+    "substitute": "ESP32-S3 DevKitC-1 (N8R8)",
+    "class": "CODE_AND_PIN_CHANGE",
+    "caveats": [
+      "Pins change: GPIO0/45/46 are strapping pins on the S3.",
+      "Octal PSRAM variant: GPIO33–37 are reserved and cannot be used.",
+      "ADC2 (GPIO11–20) does not work while Wi-Fi is active."
+    ],
+    "softwareImpact": "RISC-V → Xtensa LX7 board profile; I2C/SPI pin definitions must be updated in code.",
+    "lost": "Wi-Fi 6, Zigbee/Thread support.",
+    "gained": "Dual core, 8 MB PSRAM, USB OTG."
+  },
+  {
+    "id": "SUB-02",
+    "outOfStock": "ESP32-C6 DevKitC-1",
+    "substitute": "ESP32-WROOM-32 DevKit V1",
+    "class": "CODE_AND_PIN_CHANGE",
+    "caveats": [
+      "GPIO34–39 are input-only and have no internal pull-up/pull-down.",
+      "GPIO12 pulled HIGH at boot prevents startup.",
+      "ADC2 does not work while Wi-Fi is on.",
+      "A CP2102/CH340 USB-UART driver may be required."
+    ],
+    "softwareImpact": "Pin mapping changes; a CP2102/CH340 driver is required; RISC-V code will not compile for Xtensa.",
+    "lost": "Wi-Fi 6, Zigbee, BLE 5, Native USB.",
+    "gained": "Bluetooth Classic, 2× 8-bit DAC."
+  },
+  {
+    "id": "SUB-03",
+    "outOfStock": "Arduino Uno R3",
+    "substitute": "Arduino Nano (ATmega328P)",
+    "class": "DROP_IN",
+    "caveats": [
+      "Same ATmega328P MCU and 5V logic; Uno shields will not physically fit.",
+      "On CH340 clones the 3.3V output is very weak at ~30 mA."
+    ],
+    "softwareImpact": "Select 'Arduino Nano (Old Bootloader)' on most clones; the sketch code is otherwise identical.",
+    "lost": "Shield compatibility, barrel jack power connector.",
+    "gained": "Breadboard-compatible form factor, extra A6/A7 analog-only pins."
+  },
+  {
+    "id": "SUB-04",
+    "outOfStock": "Arduino Uno R3",
+    "substitute": "Raspberry Pi Pico (RP2040)",
+    "class": "HARDWARE_MOD_REQUIRED",
+    "caveats": [
+      "CRITICAL: 5V logic → 3.3V logic! HC-SR04, MQ-2 or 16×2 LCD connected directly will permanently damage the Pico.",
+      "A logic level shifter is mandatory for any 5V peripheral.",
+      "Only 3 ADC pins available (GP26–GP28)."
+    ],
+    "softwareImpact": "arduino-pico core or MicroPython required; AVR register-level code will not run.",
+    "lost": "5V signal compatibility, 6 ADC channels.",
+    "gained": "133 MHz dual core, 264 KB SRAM, PIO state machines."
+  },
+  {
+    "id": "SUB-05",
+    "outOfStock": "BME280 Temp/Hum/Press",
+    "substitute": "BMP280 Pressure & Temp",
+    "class": "PARTIAL_FEATURE_LOSS",
+    "caveats": [
+      "Pinout, 3.3V supply and I2C addresses (0x76/0x77) are identical.",
+      "BMP280 Chip ID is 0x58; BME280 library expects 0x60 — the library must be switched."
+    ],
+    "softwareImpact": "Change library from BME280 to BMP280; remove all humidity reads from code.",
+    "lost": "Humidity measurement capability.",
+    "gained": "Lower cost; temperature and pressure readings are identical."
+  },
+  {
+    "id": "SUB-06",
+    "outOfStock": "HC-SR04 Ultrasonic",
+    "substitute": "VL53L0X ToF Laser",
+    "class": "CODE_AND_PIN_CHANGE",
+    "caveats": [
+      "No 5V ECHO voltage divider needed; connects directly to 3.3V I2C.",
+      "Default I2C address is 0x29 — check for conflicts with other devices."
+    ],
+    "softwareImpact": "Replace pulseIn() TRIG/ECHO logic with Adafruit_VL53L0X I2C library.",
+    "lost": "Maximum range (4 m HC-SR04 vs ~1.5 m VL53L0X); performance drops in direct sunlight.",
+    "gained": "Narrow laser beam for precision, 3.3V-native I2C interface."
+  },
+  {
+    "id": "SUB-07",
+    "outOfStock": "DHT22 (AM2302)",
+    "substitute": "DS18B20 Waterproof",
+    "class": "HARDWARE_MOD_REQUIRED",
+    "caveats": [
+      "An external 4.7 kΩ pull-up resistor on the data line is mandatory.",
+      "DS18B20 is suitable for liquid-contact temperature measurement."
+    ],
+    "softwareImpact": "Replace DHT.h with OneWire + DallasTemperature libraries.",
+    "lost": "Humidity measurement.",
+    "gained": "±0.5 °C temperature accuracy, waterproof enclosure, multiple sensors on one wire."
+  },
+  {
+    "id": "SUB-08",
+    "outOfStock": "SSD1306 0.96\" OLED",
+    "substitute": "SH1106 OLED",
+    "class": "CODE_AND_PIN_CHANGE",
+    "caveats": [
+      "Pins and I2C address 0x3C are the same (verify VCC/GND pin order on the specific module).",
+      "SH1106 uses 132px internal RAM vs 128px; the SSD1306 library shows a 2px offset/noise."
+    ],
+    "softwareImpact": "Switch from Adafruit SSD1306 to U8g2 or Adafruit SH110X library.",
+    "lost": "Direct SSD1306 library compatibility.",
+    "gained": "35% larger readable screen area."
+  },
+  {
+    "id": "SUB-09",
+    "outOfStock": "SSD1306 0.96\" OLED",
+    "substitute": "16x2 LCD + PCF8574",
+    "class": "HARDWARE_MOD_REQUIRED",
+    "caveats": [
+      "Voltage trap: the LCD backpack requires 5V; on a 3.3V ESP32 a BSS138 I2C level shifter is mandatory.",
+      "I2C address changes from 0x3C to 0x27 (or 0x3F)."
+    ],
+    "softwareImpact": "Switch to LiquidCrystal_I2C library; all graphics/icon drawing code must be rewritten.",
+    "lost": "Graphics, icons, low current draw.",
+    "gained": "High readability in direct sunlight, low RAM usage."
+  },
+  {
+    "id": "SUB-10",
+    "outOfStock": "L298N Dual H-Bridge",
+    "substitute": "IRLZ44N N-MOSFET",
+    "class": "PARTIAL_FEATURE_LOSS",
+    "caveats": [
+      "One direction only — the MOSFET is not an H-bridge; motor reversal is not possible without additional circuitry.",
+      "10 kΩ gate-to-source pull-down + 220 Ω series gate resistor are mandatory.",
+      "1N4007 flyback diode across the motor terminals is mandatory."
+    ],
+    "softwareImpact": "Single PWM pin is sufficient instead of 2 direction pins + 1 ENA (IN1/IN2/ENA pattern → single PWM).",
+    "lost": "Motor direction reversal (no H-bridge function).",
+    "gained": "Eliminates the 2–3V BJT voltage drop and heat; high efficiency PWM control."
+  },
+  {
+    "id": "SUB-11",
+    "outOfStock": "5V 1-Ch Opto Relay",
+    "substitute": "IRLZ44N N-MOSFET",
+    "class": "PARTIAL_FEATURE_LOSS",
+    "caveats": [
+      "FOR DC LOADS ONLY — absolutely cannot be used with 220V AC mains.",
+      "A flyback diode is mandatory on any inductive DC load (motor, solenoid).",
+      "Logic is Active-HIGH instead of Active-LOW."
+    ],
+    "softwareImpact": "Invert relay Active-LOW logic to Active-HIGH; optionally use PWM for speed/brightness control.",
+    "lost": "Galvanic isolation, AC load control.",
+    "gained": "Silent switching, PWM speed/light control, zero coil current draw."
+  },
+  {
+    "id": "SUB-12",
+    "outOfStock": "4-Ch Level Shifter (BSS138)",
+    "substitute": "1 kΩ + 2 kΩ Resistor Divider",
+    "class": "PARTIAL_FEATURE_LOSS",
+    "caveats": [
+      "One-directional 5V → 3.3V conversion ONLY (suitable for ECHO, UART RX).",
+      "Will NOT work on bidirectional lines such as I2C SDA/SCL."
+    ],
+    "softwareImpact": "No software change required.",
+    "lost": "Bidirectional communication support, high-speed signal compatibility.",
+    "gained": "Zero-cost instant lab solution using resistors already in stock."
+  }
+]

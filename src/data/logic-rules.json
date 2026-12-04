@@ -1,0 +1,79 @@
+{
+  "voltageRules": [
+    {
+      "ruleId": "VOLT_3V3_MCU_5V_OUTPUT",
+      "mcuLogic": "3.3V",
+      "peripheralSignal": "5V Output (HC-SR04 ECHO, 5V UART TX)",
+      "fiveVoltTolerant": false,
+      "severity": "CRITICAL",
+      "engineeringReason": "A 5V signal burns the ESD diodes of a 3.3V MCU.",
+      "solution": "For a one-way signal, a 1 kΩ + 2 kΩ voltage divider (5V → 3.33V); for bidirectional (I2C/UART), a BSS138 level shifter."
+    },
+    {
+      "ruleId": "VOLT_3V3_MCU_5V_HIGH_THRESHOLD",
+      "mcuLogic": "3.3V",
+      "peripheralSignal": "5V Input — High Threshold (WS2812B, 5V Relay)",
+      "fiveVoltTolerant": false,
+      "severity": "WARNING",
+      "engineeringReason": "For the WS2812B, VIH(min) = 0.7 × 5V = 3.5V; 3.3V causes flicker. A 5V optocoupler relay may not close with a 3.3V HIGH.",
+      "solution": "74AHCT125 buffer or NPN transistor."
+    },
+    {
+      "ruleId": "VOLT_3V3_MCU_5V_CMOS_TTL",
+      "mcuLogic": "3.3V",
+      "peripheralSignal": "5V Input — CMOS/TTL (Arduino Uno communication)",
+      "fiveVoltTolerant": false,
+      "severity": "INFO",
+      "engineeringReason": "For the ATmega328P, VIH(min) = 0.6 × 5V = 3.0V. 3.3V works but the noise margin is only 0.3V.",
+      "solution": "A level shifter is recommended on long cables."
+    },
+    {
+      "ruleId": "VOLT_5V_MCU_3V3_PERIPHERAL",
+      "mcuLogic": "5V",
+      "peripheralSignal": "3.3V Peripheral (BMP280, SD card, ESP32)",
+      "fiveVoltTolerant": false,
+      "severity": "CRITICAL",
+      "engineeringReason": "A 5V I2C pull-up or SPI MOSI/SCK signal burns a 3.3V chip.",
+      "solution": "BSS138 (I2C) or resistor divider / 74LVC245 (SPI)."
+    },
+    {
+      "ruleId": "VOLT_5V_MCU_NRF24_VCC",
+      "mcuLogic": "5V",
+      "peripheralSignal": "nRF24L01+ VCC (Special Case — SPI pins 5V tolerant but VCC is NOT)",
+      "fiveVoltTolerant": false,
+      "severity": "CRITICAL",
+      "engineeringReason": "If VCC touches 5V it burns instantly (max 3.6V), but the SPI pins are 5V tolerant. A 10–100 µF capacitor between VCC and GND is mandatory.",
+      "solution": "Power nRF24L01+ from a 3.3V regulated source (e.g. the Uno 3.3V pin for small boards or an external AMS1117-3.3); add a 10–100 µF bypass cap."
+    }
+  ],
+  "powerSafetyRules": [
+    {
+      "ruleId": "DIRECT_INDUCTIVE_LOAD",
+      "category": "POWER_SAFETY",
+      "severity": "CRITICAL",
+      "message": "A relay coil, DC motor or solenoid cannot be connected directly to an MCU GPIO pin (both the >20 mA current overload and the inductive back-EMF burn the MCU).",
+      "solution": "Use an IRLZ44N MOSFET (or 2N2222) with a 1N4007 / 1N5819 flyback diode across the inductive load."
+    },
+    {
+      "ruleId": "HIGH_CURRENT_ON_3V3_RAIL",
+      "category": "POWER_SAFETY",
+      "severity": "CRITICAL",
+      "message": "If more than 40 mA is drawn from the Uno/Nano 3.3V pin, or more than 300 mA from the ESP32 DevKit 3.3V pin, the regulator overheats/resets.",
+      "solution": "Use an external AMS1117-3.3 or MB102 power module for 3.3V loads exceeding these thresholds."
+    },
+    {
+      "ruleId": "SERVO_ON_MCU_USB",
+      "category": "POWER_SAFETY",
+      "severity": "WARNING",
+      "message": "If an SG90 (stall ~650 mA) or an MQ-2 heater (~160 mA) is powered directly from the MCU's 5V pin, brownout resets occur.",
+      "solution": "Use an external 5V supply (MB102 / LM2596) for high-current actuators and sensors."
+    },
+    {
+      "ruleId": "MISSING_COMMON_GND",
+      "category": "POWER_SAFETY",
+      "severity": "CRITICAL",
+      "message": "If the circuit has more than one power source, the GND lines of all sources must be shared.",
+      "solution": "Connect all GND rails (MCU GND, external supply GND, motor driver GND) together at a single common point."
+    }
+  ]
+}

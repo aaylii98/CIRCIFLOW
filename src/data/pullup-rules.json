@@ -1,0 +1,68 @@
+[
+  {
+    "ruleId": "PULLUP_I2C_MISSING",
+    "circuit": "I2C Line (Missing pull-up)",
+    "resistorType": "External Pull-Up (SDA/SCL)",
+    "recommendedValue": "4.7 kΩ at 100 kHz; 2.2–3.3 kΩ at 400 kHz",
+    "severity": "CRITICAL",
+    "triggerCondition": "If none of the modules has an internal pull-up, the MCU's 30–50 kΩ internal resistor is insufficient and the line locks up."
+  },
+  {
+    "ruleId": "PULLUP_I2C_OVERLOAD",
+    "circuit": "I2C Parallel Pull-Up Overload",
+    "resistorType": "Equivalent Pull-Up (Req calculation)",
+    "recommendedValue": "Req ≥ 1.0 kΩ (3.3V bus); Req ≥ 1.6 kΩ (5V bus)",
+    "severity": "WARNING",
+    "triggerCondition": "With 4+ modules that have internal pull-ups, the parallel Req = (∑ 1/Ri)^−1 gets too low; sensors cannot pull the line to 0V (IOL > 3 mA).",
+    "formula": "R_eq = 1 / sum(1 / R_i for module in bus if module.has_onboard_pullup)",
+    "thresholds": { "3.3V": 1000, "5.0V": 1600 }
+  },
+  {
+    "ruleId": "PULLUP_1WIRE_DHT",
+    "circuit": "1-Wire (DS18B20) / Bare DHT sensor",
+    "resistorType": "External Pull-Up (DATA → VCC)",
+    "recommendedValue": "4.7 kΩ (long line: 2.2 kΩ)",
+    "severity": "CRITICAL",
+    "triggerCondition": "The open-drain data line cannot be read without 4.7 kΩ (produces -127.0 °C error on DS18B20)."
+  },
+  {
+    "ruleId": "PULLUP_BUTTON_STD",
+    "circuit": "Button (Standard GPIO with internal pull-up)",
+    "resistorType": "Internal INPUT_PULLUP or External",
+    "recommendedValue": "10 kΩ if external",
+    "severity": "WARNING",
+    "triggerCondition": "A button pin without a resistor floats and triggers randomly from electrical noise."
+  },
+  {
+    "ruleId": "PULLUP_BUTTON_ESP32_INPUT_ONLY",
+    "circuit": "Button on ESP32 GPIO34–39 (no internal pull-up hardware)",
+    "resistorType": "Mandatory External Pull-Up or Pull-Down",
+    "recommendedValue": "10 kΩ",
+    "severity": "CRITICAL",
+    "triggerCondition": "These 4 pins have no internal pull-up/pull-down hardware; INPUT_PULLUP does not work in software."
+  },
+  {
+    "ruleId": "PULLUP_MOSFET_GATE",
+    "circuit": "MOSFET Gate (IRLZ44N or similar)",
+    "resistorType": "Gate Pull-Down + Series Resistor",
+    "recommendedValue": "10 kΩ gate-to-source pull-down + 100–220 Ω series gate resistor",
+    "severity": "WARNING",
+    "triggerCondition": "At boot time the GPIO stays high-Z; without a 10 kΩ G-S resistor the MOSFET conducts unintentionally."
+  },
+  {
+    "ruleId": "PULLUP_LED_SERIES",
+    "circuit": "Bare 5mm LED (or any LED without current limit)",
+    "resistorType": "Series Current-Limiting Resistor",
+    "recommendedValue": "220–330 Ω at 5V; 100–220 Ω at 3.3V",
+    "severity": "CRITICAL",
+    "triggerCondition": "R = (VGPIO − Vf) / If. An LED without a resistor burns itself and the GPIO output driver."
+  },
+  {
+    "ruleId": "PULLUP_SPI_CS",
+    "circuit": "Multiple SPI devices sharing a bus (CS pins)",
+    "resistorType": "Chip Select Pull-Up",
+    "recommendedValue": "10 kΩ per CS pin",
+    "severity": "INFO",
+    "triggerCondition": "On a shared SPI line (e.g. SD + nRF24) it prevents a startup conflict where an unintended device responds."
+  }
+]

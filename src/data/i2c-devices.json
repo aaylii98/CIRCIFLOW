@@ -1,0 +1,176 @@
+{
+  "eightBitToSevenBit": {
+    "0x78": "0x3C",
+    "0x7A": "0x3D"
+  },
+  "devices": [
+    {
+      "componentName": "MPU6050 (GY-521)",
+      "labCode": "SNS-01",
+      "defaultAddress": "0x68",
+      "alternativeAddresses": ["0x69"],
+      "canChangeAddress": true,
+      "changeMethod": "AD0 pin HIGH (3.3V) → 0x69",
+      "commonConflicts": ["DS3231 RTC", "DS1307"],
+      "conflictSolution": "Connect the MPU6050 AD0 to 3.3V (the DS3231 is fixed).",
+      "hasOnboardPullup": true,
+      "pullupValue": "4.7k"
+    },
+    {
+      "componentName": "DS3231 Precision RTC",
+      "labCode": "COM-01",
+      "defaultAddress": "0x68",
+      "alternativeAddresses": ["0x57"],
+      "canChangeAddress": false,
+      "changeMethod": "Cannot be changed",
+      "commonConflicts": ["MPU6050 (GY-521)", "DS1307"],
+      "conflictSolution": "Change the other sensor; two DS3231s require a TCA9548A.",
+      "hasOnboardPullup": true,
+      "pullupValue": "4.7k"
+    },
+    {
+      "componentName": "BMP280 Pressure & Temp",
+      "labCode": "SNS-02",
+      "defaultAddress": "0x76",
+      "alternativeAddresses": ["0x77"],
+      "canChangeAddress": true,
+      "changeMethod": "SDO → VCC (0x77) / GND (0x76); do not leave SDO floating",
+      "commonConflicts": ["BME280 Temp/Hum/Press"],
+      "conflictSolution": "Pull SDO to the opposite level (do not leave it floating).",
+      "hasOnboardPullup": true,
+      "pullupValue": "10k"
+    },
+    {
+      "componentName": "BME280 Temp/Hum/Press",
+      "labCode": "SNS-03",
+      "defaultAddress": "0x76",
+      "alternativeAddresses": ["0x77"],
+      "canChangeAddress": true,
+      "changeMethod": "SDO → VCC (0x77) / GND (0x76); same method as BMP280",
+      "commonConflicts": ["BMP280 Pressure & Temp", "BME680"],
+      "conflictSolution": "Pull SDO to the opposite level.",
+      "hasOnboardPullup": true,
+      "pullupValue": "10k"
+    },
+    {
+      "componentName": "SSD1306 0.96\" OLED",
+      "labCode": "DSP-01",
+      "defaultAddress": "0x3C",
+      "alternativeAddresses": ["0x3D"],
+      "canChangeAddress": true,
+      "changeMethod": "0Ω SMD solder bridge on the back of the module → 0x3D",
+      "commonConflicts": ["SH1106 OLED"],
+      "conflictSolution": "Make it 0x3D with the solder bridge, or use Wire1 / TCA9548A.",
+      "hasOnboardPullup": true,
+      "pullupValue": "4.7k–10k"
+    },
+    {
+      "componentName": "16x2 LCD (PCF8574)",
+      "labCode": "DSP-02",
+      "defaultAddress": "0x27",
+      "alternativeAddresses": ["0x20","0x21","0x22","0x23","0x24","0x25","0x26","0x3F"],
+      "canChangeAddress": true,
+      "changeMethod": "A0, A1, A2 solder pads on the PCF8574 backpack",
+      "commonConflicts": ["Second PCF8574 LCD"],
+      "conflictSolution": "Solder the A0 pad to make it 0x26.",
+      "hasOnboardPullup": true,
+      "pullupValue": "4.7k"
+    },
+    {
+      "componentName": "VL53L0X ToF Laser",
+      "labCode": "SNS-07",
+      "defaultAddress": "0x29",
+      "alternativeAddresses": [],
+      "canChangeAddress": true,
+      "changeMethod": "Sequential power-up with XSHUT pin; address changed in software after each boot",
+      "commonConflicts": ["TCS34725", "TSL2591", "BNO055"],
+      "conflictSolution": "Connect XSHUT pins to separate GPIOs, or use a TCA9548A.",
+      "hasOnboardPullup": true,
+      "pullupValue": "10k"
+    },
+    {
+      "componentName": "INA219 Current/Power",
+      "labCode": "SNS-09",
+      "defaultAddress": "0x40",
+      "alternativeAddresses": ["0x41","0x42","0x43","0x44","0x45","0x46","0x47","0x48","0x49","0x4A","0x4B","0x4C","0x4D","0x4E","0x4F"],
+      "canChangeAddress": true,
+      "changeMethod": "A0, A1 solder pads on the module",
+      "commonConflicts": ["PCA9685 PWM"],
+      "conflictSolution": "Solder the INA219 A0 pad to make it 0x41.",
+      "hasOnboardPullup": true,
+      "pullupValue": "10k"
+    },
+    {
+      "componentName": "PCA9685 PWM Driver",
+      "labCode": null,
+      "defaultAddress": "0x40",
+      "alternativeAddresses": ["0x41","0x42","0x43","0x44","0x45","0x46","0x47","0x48","0x49","0x4A","0x4B","0x4C","0x4D","0x4E","0x4F","0x50","0x51","0x52","0x53","0x54","0x55","0x56","0x57","0x58","0x59","0x5A","0x5B","0x5C","0x5D","0x5E","0x5F","0x60","0x61","0x62","0x63","0x64","0x65","0x66","0x67","0x68","0x69","0x6A","0x6B","0x6C","0x6D","0x6E","0x6F","0x70","0x71","0x72","0x73","0x74","0x75","0x76","0x77","0x7E","0x7F"],
+      "canChangeAddress": true,
+      "changeMethod": "A0–A5 solder pads; also responds to 0x70 All-Call address",
+      "commonConflicts": ["INA219 Current/Power", "TCA9548A 8-Ch I2C Mux (0x70 All-Call)"],
+      "conflictSolution": "Change the PCA9685 address; make the TCA9548A 0x71.",
+      "hasOnboardPullup": false,
+      "pullupValue": null
+    },
+    {
+      "componentName": "ADS1115 ADC",
+      "labCode": null,
+      "defaultAddress": "0x48",
+      "alternativeAddresses": ["0x49","0x4A","0x4B"],
+      "canChangeAddress": true,
+      "changeMethod": "ADDR → GND (0x48) / VDD (0x49) / SDA (0x4A) / SCL (0x4B)",
+      "commonConflicts": ["TMP102", "LM75"],
+      "conflictSolution": "Connect the ADDR pin to VDD to make it 0x49.",
+      "hasOnboardPullup": false,
+      "pullupValue": null
+    },
+    {
+      "componentName": "BH1750 Ambient Light",
+      "labCode": "SNS-08",
+      "defaultAddress": "0x23",
+      "alternativeAddresses": ["0x5C"],
+      "canChangeAddress": true,
+      "changeMethod": "ADDR pin HIGH (0x5C) / LOW (0x23)",
+      "commonConflicts": ["Second BH1750"],
+      "conflictSolution": "Connect the ADDR pin of one sensor to 3.3V.",
+      "hasOnboardPullup": true,
+      "pullupValue": "4.7k"
+    },
+    {
+      "componentName": "AHT10 / AHT20",
+      "labCode": null,
+      "defaultAddress": "0x38",
+      "alternativeAddresses": [],
+      "canChangeAddress": false,
+      "changeMethod": "Cannot be changed",
+      "commonConflicts": ["Second AHT sensor", "FT6206 touch controller"],
+      "conflictSolution": "A TCA9548A multiplexer or a second I2C line is required.",
+      "hasOnboardPullup": false,
+      "pullupValue": null
+    },
+    {
+      "componentName": "HMC5883L / QMC5883L",
+      "labCode": null,
+      "defaultAddress": "0x1E",
+      "alternativeAddresses": ["0x0D"],
+      "canChangeAddress": false,
+      "changeMethod": "Cannot be changed (HMC: 0x1E fixed; QMC clone: 0x0D fixed — different chip!)",
+      "commonConflicts": ["Fake/clone chip trap — GY-271 may be QMC5883L at 0x0D"],
+      "conflictSolution": "Most GY-271 boards are actually a QMC5883L at 0x0D; recommend an I2C scanner.",
+      "hasOnboardPullup": false,
+      "pullupValue": null
+    },
+    {
+      "componentName": "TCA9548A 8-Ch I2C Mux",
+      "labCode": "INT-02",
+      "defaultAddress": "0x70",
+      "alternativeAddresses": ["0x71","0x72","0x73","0x74","0x75","0x76","0x77"],
+      "canChangeAddress": true,
+      "changeMethod": "A0, A1, A2 pins tied HIGH or LOW",
+      "commonConflicts": ["PCA9685 PWM Driver (All-Call 0x70)"],
+      "conflictSolution": "Resolves conflicts by creating 8 separate sub-buses.",
+      "hasOnboardPullup": false,
+      "pullupValue": null
+    }
+  ]
+}

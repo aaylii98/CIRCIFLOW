@@ -19,17 +19,19 @@ Browser
 
 Supabase (hosted Postgres)
   ├── components table
-  ├── stock_ledger table
+  ├── stock_movements table
   ├── projects table
   ├── project_components table
-  ├── diagnostic_history table
-  └── reserve_parts(project_id uuid) — PL/pgSQL function (atomic transaction)
+  ├── reservations table
+  ├── diagnostics table
+  ├── substitutes table
+  └── reserve_components(project_id uuid) — PL/pgSQL function (atomic transaction)
 
 Google Gemini API  ← called only from /api/diagnose server route
 
 Static JSON (src/data/)
   ├── rules.json       — Rule_Engine rule definitions
-  └── substitutes.json — component substitution mapping
+  └── substitutes.json — component substitution mapping (primary source; substitutes DB table is an alternative for non-coders)
 ```
 
 ### Data flow — typical request
@@ -99,7 +101,7 @@ src/
 │   └── substitutes.json             # Component substitution mapping
 │
 supabase/
-├── schema.sql                       # DDL — tables + reserve_parts function
+├── schema.sql                       # DDL — tables + reserve_components function
 └── seed.sql                         # DML — demo components, projects, history
 ```
 
@@ -126,8 +128,8 @@ interface ComponentTableProps {
 - Validates: name required, at least one component row with qty > 0.
 
 #### `ReserveButton.tsx` (Client Component)
-- On click calls Server Action `reserveParts(projectId)`.
-- Server Action calls `reserve_parts(project_id)` Postgres function via Supabase RPC.
+- On click calls Server Action `reserveComponents(projectId)`.
+- Server Action calls `reserve_components(project_id)` Postgres function via Supabase RPC, which returns the new `reservations.id` as a `uuid`.
 - On success, calls `router.refresh()` to re-fetch availability.
 
 #### `DiagnosticForm.tsx` (Client Component)
@@ -144,7 +146,7 @@ interface ComponentTableProps {
 ```ts
 export type ComponentType = "consumable" | "reusable";
 export type AvailabilityStatus = "available" | "partial" | "missing";
-export type LedgerEventType =
+export type MovementEventType =
   | "initial_stock"
   | "reservation"
   | "return"
@@ -157,6 +159,8 @@ export interface Component {
   name: string;
   category: string;
   type: ComponentType;
+  description: string;
+  unit: string;           // e.g. "pcs", "m", "g"
   created_at: string;
 }
 
@@ -164,11 +168,13 @@ export interface ComponentWithQuantity extends Component {
   available_quantity: number;
 }
 
-export interface StockLedgerEntry {
+export interface StockMovement {
   id: string;
   component_id: string;
   quantity_delta: number;
-  event_type: LedgerEventType;
+  event_type: MovementEventType;
+  reference_id: string | null;  // FK to reservations.id (optional)
+  note: string;
   created_at: string;
 }
 
@@ -191,7 +197,15 @@ export interface ProjectComponentDetail extends ProjectComponent {
   availability_status: AvailabilityStatus;
 }
 
-export interface DiagnosticSession {
+export interface Reservation {
+  id: string;
+  project_id: string;
+  status: "active" | "returned" | "cancelled";
+  reserved_at: string;
+  note: string;
+}
+
+export interface Diagnostic {
   id: string;
   board: string;
   components_used: string[];
@@ -255,110 +269,18 @@ export interface RuleEngineFinding {
 
 ### Supabase Schema (`supabase/schema.sql`)
 
-```sql
--- Enable UUID extension
-create extension if not exists "pgcrypto";
+> See `supabase/schema.sql` for the authoritative DDL.
 
--- Components
-create table components (
-  id          uuid primary key default gen_random_uuid(),
-  name        text not null,
-  category    text not null,
-  type        text not null check (type in ('consumable', 'reusable')),
-  created_at  timestamptz not null default now()
-);
-
--- Stock Ledger
-create table stock_ledger (
-  id              uuid primary key default gen_random_uuid(),
-  component_id    uuid not null references components(id) on delete cascade,
-  quantity_delta  integer not null,
-  event_type      text not null check (
-                    event_type in ('initial_stock','reservation','return','manual_adjustment')
-                  ),
-  created_at      timestamptz not null default now()
-);
-
--- Projects
-create table projects (
-  id          uuid primary key default gen_random_uuid(),
-  name        text not null,
-  description text not null default '',
-  created_at  timestamptz not null default now()
-);
-
--- Project Components
-create table project_components (
-  id                uuid primary key default gen_random_uuid(),
-  project_id        uuid not null references projects(id) on delete cascade,
-  component_id      uuid not null references components(id) on delete cascade,
-  required_quantity integer not null check (required_quantity > 0)
-);
-
--- Diagnostic History
-create table diagnostic_history (
-  id                  uuid primary key default gen_random_uuid(),
-  board               text not null,
-  components_used     text[] not null default '{}',
-  pin_config          jsonb not null default '{}',
-  code_snippet        text not null default '',
-  error_description   text not null,
-  gemini_response     jsonb not null,
-  created_at          timestamptz not null default now()
-);
-
--- Available quantity view (convenience)
-create or replace view component_availability as
-  select
-    c.id,
-    c.name,
-    c.category,
-    c.type,
-    c.created_at,
-    coalesce(sum(sl.quantity_delta), 0)::integer as available_quantity
-  from components c
-  left join stock_ledger sl on sl.component_id = c.id
-  group by c.id;
-
--- Atomic reservation function
-create or replace function reserve_parts(p_project_id uuid)
-returns void
-language plpgsql
-as $$
-declare
-  rec record;
-  current_qty integer;
-  reserve_qty integer;
-begin
-  for rec in
-    select pc.component_id, pc.required_quantity
-    from project_components pc
-    where pc.project_id = p_project_id
-  loop
-    -- Compute current available quantity
-    select coalesce(sum(quantity_delta), 0)
-      into current_qty
-      from stock_ledger
-     where component_id = rec.component_id;
-
-    -- Clamp to available (partial reservation)
-    reserve_qty := least(rec.required_quantity, current_qty);
-
-    if reserve_qty <= 0 then
-      continue; -- nothing to reserve for this component
-    end if;
-
-    -- Guard: ensure we do not overdraw
-    if current_qty - reserve_qty < 0 then
-      raise exception 'Insufficient stock for component %', rec.component_id;
-    end if;
-
-    insert into stock_ledger (component_id, quantity_delta, event_type)
-    values (rec.component_id, -reserve_qty, 'reservation');
-  end loop;
-end;
-$$;
-```
+The schema defines the following tables and objects:
+- `components` — master catalogue (includes `description` and `unit` columns)
+- `stock_movements` — ledger of every quantity change per component
+- `projects` — named builds
+- `project_components` — bill of materials per project
+- `reservations` — tracks each `reserve_components()` call
+- `diagnostics` — persisted AI diagnostic sessions
+- `substitutes` — swap pairs for the substitution engine (alternative to `src/data/substitutes.json`)
+- `component_availability` view — joins `components` with computed `available_quantity` from `stock_movements`
+- `reserve_components(p_project_id uuid) returns uuid` — atomically reserves parts and returns the new `reservations.id`
 
 ### rules.json structure (`src/data/rules.json`)
 
@@ -406,7 +328,7 @@ $$;
 
 ### Property 1: Available_Quantity equals sum of ledger deltas
 
-*For any* arbitrary sequence of Stock_Ledger `quantity_delta` values associated with a single component, the `computeAvailableQuantity` function SHALL return a value equal to the arithmetic sum of all deltas in that sequence, including when the sequence is empty (result: 0).
+*For any* arbitrary sequence of `stock_movements` `quantity_delta` values associated with a single component, the `computeAvailableQuantity` function SHALL return a value equal to the arithmetic sum of all deltas in that sequence, including when the sequence is empty (result: 0).
 
 **Validates: Requirements 1.6, 2.4**
 
@@ -451,7 +373,7 @@ $$;
 
 ### Property 8: Reservation clamps to available quantity and never overdraws
 
-*For any* component where `availableQty >= 0` and `requiredQty > 0`, the quantity actually reserved by `reserve_parts` SHALL equal `min(availableQty, requiredQty)`, and the resulting Available_Quantity after reservation SHALL never be negative.
+*For any* component where `availableQty >= 0` and `requiredQty > 0`, the quantity actually reserved by `reserve_components` SHALL equal `min(availableQty, requiredQty)`, and the resulting Available_Quantity after reservation SHALL never be negative.
 
 **Validates: Requirements 4.2, 4.4**
 
@@ -477,7 +399,7 @@ $$;
 - Server Actions return `{ error: string }` from which Client Components render an inline alert.
 
 ### Reservation conflicts
-- If `reserve_parts()` raises a Postgres exception (overdraw guard), the Server Action catches it and returns `{ error: "Insufficient stock — reservation cancelled." }`.
+- If `reserve_components()` raises a Postgres exception (overdraw guard), the Server Action catches it and returns `{ error: "Insufficient stock — reservation cancelled." }`.
 - The client displays this message; no inventory state changes.
 
 ### Gemini API failures
@@ -486,7 +408,7 @@ $$;
 - The client renders the Rule_Engine findings and a dismissible warning banner.
 
 ### Diagnostic history save failure
-- Saving to `diagnostic_history` is attempted after the Gemini response is returned to the client.
+- Saving to `diagnostics` is attempted after the Gemini response is returned to the client.
 - Failure is logged server-side; the client receives a `saved: false` flag and renders a warning toast without blocking the findings display.
 
 ### Form validation
@@ -521,7 +443,7 @@ Also in `src/lib/__tests__/`.
 | `availability.property.test.ts` | Property 7: Availability_Status classification exhaustive | `fc.integer({ min: 0 })` for qty pairs |
 | `availability.property.test.ts` | Property 8: reservation clamps and never overdraws | `fc.integer({ min: 0 })` for available, `fc.integer({ min: 1 })` for required |
 | `inventory.property.test.ts` | Property 9: search filter is complete and sound | `fc.array(componentArb)`, `fc.string()` for query |
-| `history.property.test.ts` | Property 10: history ordered newest-first | `fc.array(sessionArb)` with generated timestamps |
+| `history.property.test.ts` | Property 10: history ordered newest-first | `fc.array(diagnosticArb)` with generated timestamps |
 
 Each property test runs a minimum of 100 iterations (fast-check default is 100; set explicitly with `{ numRuns: 100 }`).
 

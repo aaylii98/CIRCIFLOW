@@ -7,7 +7,7 @@ Build the full CIRCIFLOW Next.js 16.5 application incrementally: foundation firs
 ## Tasks
 
 - [ ] 1. Project foundation — TypeScript types, Supabase clients, Tailwind theme, root layout
-  - Create `src/lib/types.ts` with all shared TypeScript interfaces and union types (`Component`, `ComponentWithQuantity`, `StockLedgerEntry`, `Project`, `ProjectComponent`, `ProjectComponentDetail`, `DiagnosticSession`, `GeminiFinding`, `GeminiDiagnosticResponse`, `DiagnosticInput`, `ComponentUsage`, `PinAssignment`, `RuleEngineRule`, `RuleEngineFinding`, and all literal union types)
+  - Create `src/lib/types.ts` with all shared TypeScript interfaces and union types (`Component`, `ComponentWithQuantity`, `StockMovement`, `Project`, `ProjectComponent`, `ProjectComponentDetail`, `Reservation`, `Diagnostic`, `GeminiFinding`, `GeminiDiagnosticResponse`, `DiagnosticInput`, `ComponentUsage`, `PinAssignment`, `RuleEngineRule`, `RuleEngineFinding`, and all literal union types including `MovementEventType`)
   - Create `src/lib/supabase/client.ts` — browser singleton using `createBrowserClient` from `@supabase/ssr`
   - Create `src/lib/supabase/server.ts` — per-request server client using `createServerClient` from `@supabase/ssr` and Next.js `cookies()`
   - Update `src/app/globals.css` to establish the dark background and import Tailwind; define CSS custom properties for the orange/purple accent palette
@@ -15,11 +15,10 @@ Build the full CIRCIFLOW Next.js 16.5 application incrementally: foundation firs
   - _Requirements: 9.1, 9.2_
 
 - [ ] 2. Database schema and seed
-  - [ ] 2.1 Create `supabase/schema.sql` with all five table DDLs (`components`, `stock_ledger`, `projects`, `project_components`, `diagnostic_history`), the `component_availability` view, and the `reserve_parts(p_project_id uuid)` PL/pgSQL function exactly as specified in the design
-    - Include `create extension if not exists "pgcrypto"` at the top
+  - [ ] 2.1 Create `supabase/schema.sql` with all seven table DDLs (`components`, `stock_movements`, `projects`, `project_components`, `reservations`, `diagnostics`, `substitutes`), the `component_availability` view, and the `reserve_components(p_project_id uuid) returns uuid` PL/pgSQL function (returns the new `reservations.id`) exactly as specified in the design
     - Add all check constraints and foreign keys
     - _Requirements: 10.1, 10.2, 2.1, 4.1_
-  - [ ] 2.2 Create `supabase/seed.sql` with at least eight components across at least three categories, at least two projects each referencing multiple components, stock-ledger `initial_stock` entries for every seeded component, and at least three `diagnostic_history` rows
+  - [ ] 2.2 Create `supabase/seed.sql` with at least eight components across at least three categories, at least two projects each referencing multiple components, `stock_movements` `initial_stock` entries for every seeded component, at least three `diagnostics` rows, and at least five rows in the `substitutes` table
     - _Requirements: 10.3, 10.4, 10.5_
 
 - [ ] 3. Static data files
@@ -81,7 +80,7 @@ Build the full CIRCIFLOW Next.js 16.5 application incrementally: foundation firs
 - [ ] 8. Inventory page
   - [ ] 8.1 Create `src/components/inventory/ComponentTable.tsx` as a Client Component; accepts `components: ComponentWithQuantity[]`; owns local search state and filters client-side by name or category (case-insensitive); renders `TypeBadge` and `StatusBadge` per row
     - _Requirements: 1.1, 1.2_
-  - [ ] 8.2 Create `src/components/inventory/AddComponentForm.tsx` as a Client Component; collects name, category, type (select), and initial quantity; validates all fields required and qty > 0 with inline errors; on submit calls Server Action `addComponent`; define `addComponent` Server Action in `src/app/inventory/actions.ts` — inserts into `components` and `stock_ledger` (event_type `initial_stock`) via Supabase, returns `{ error? }`, calls `revalidatePath`
+  - [ ] 8.2 Create `src/components/inventory/AddComponentForm.tsx` as a Client Component; collects name, category, type (select), and initial quantity; validates all fields required and qty > 0 with inline errors; on submit calls Server Action `addComponent`; define `addComponent` Server Action in `src/app/inventory/actions.ts` — inserts into `components` and `stock_movements` (event_type `initial_stock`) via Supabase, returns `{ error? }`, calls `revalidatePath`
     - _Requirements: 1.3, 1.5, 2.3_
   - [ ] 8.3 Create `src/components/inventory/EditComponentForm.tsx` as a Client Component; collects updated name, category, and type; calls Server Action `editComponent` in `src/app/inventory/actions.ts` — updates `components` row, returns `{ error? }`, calls `revalidatePath`
     - _Requirements: 1.4_
@@ -103,13 +102,13 @@ Build the full CIRCIFLOW Next.js 16.5 application incrementally: foundation firs
     - _Requirements: 3.3, 3.4_
   - [ ] 9.5 Create `src/components/projects/SubstitutionPanel.tsx` — reads `substitutes.json` (passed as prop or imported directly); for a given component name renders substitute name, available quantity, and compatibility note; shows "No substitutions available" when list is empty
     - _Requirements: 5.1, 5.2, 5.3, 5.4_
-  - [ ] 9.6 Create `src/components/projects/ReserveButton.tsx` as a Client Component; on click calls Server Action `reserveParts(projectId)` in `src/app/projects/actions.ts` — calls `supabase.rpc("reserve_parts", { p_project_id })`, catches Postgres exceptions and returns `{ error? }`, calls `revalidatePath`; on success calls `router.refresh()`; display success/error inline feedback
+  - [ ] 9.6 Create `src/components/projects/ReserveButton.tsx` as a Client Component; on click calls Server Action `reserveComponents(projectId)` in `src/app/projects/actions.ts` — calls `supabase.rpc("reserve_components", { p_project_id })`, catches Postgres exceptions and returns `{ error? }`, calls `revalidatePath`; on success calls `router.refresh()`; display success/error inline feedback
     - _Requirements: 4.1, 4.2, 4.3_
   - [ ] 9.7 Create `src/app/projects/[id]/page.tsx` as a Server Component; fetches project row, all `project_components` with their `component_availability` data, and computes `ProjectComponentDetail` (including `availability_status` via `computeAvailabilityStatus`); renders `ProjectComponentRow` for each component, `SubstitutionPanel` for missing/partial items, and `ReserveButton`
     - _Requirements: 3.3, 3.4, 4.3, 5.1_
 
 - [ ] 10. Engineering AI page
-  - [ ] 10.1 Create `src/app/api/diagnose/route.ts` — POST handler; accepts `DiagnosticInput`; runs `runRuleEngine` to get findings; calls Gemini API with rule findings + original input; parses structured JSON response into `GeminiDiagnosticResponse`; on Gemini failure returns `{ error, ruleFindings }` (HTTP 200); on success saves session to `diagnostic_history` via Supabase and returns `{ response, saved }`
+  - [ ] 10.1 Create `src/app/api/diagnose/route.ts` — POST handler; accepts `DiagnosticInput`; runs `runRuleEngine` to get findings; calls Gemini API with rule findings + original input; parses structured JSON response into `GeminiDiagnosticResponse`; on Gemini failure returns `{ error, ruleFindings }` (HTTP 200); on success saves session to the `diagnostics` Supabase table and returns `{ response, saved }`
     - _Requirements: 6.6, 6.7, 6.9, 7.1, 7.4_
   - [ ] 10.2 Create `src/components/ai/FindingsPanel.tsx` — renders list of `GeminiFinding` items (rule, severity badge, explanation) and disclaimer; also renders a warning banner when `saved: false` or `error` is present alongside Rule_Engine findings fallback
     - _Requirements: 6.8, 6.9, 7.4_
@@ -119,11 +118,11 @@ Build the full CIRCIFLOW Next.js 16.5 application incrementally: foundation firs
     - _Requirements: 6.1_
 
 - [ ] 11. Diagnostic History page
-  - [ ] 11.1 Create `src/components/history/HistoryList.tsx` — renders list of `DiagnosticSession` summary rows (board model, error summary truncated to ~80 chars, timestamp); each row is a link to `/history/[id]`
+  - [ ] 11.1 Create `src/components/history/HistoryList.tsx` — renders list of `Diagnostic` summary rows (board model, error summary truncated to ~80 chars, timestamp); each row is a link to `/history/[id]`
     - _Requirements: 7.2_
-  - [ ] 11.2 Create `src/app/history/page.tsx` as a Server Component; fetches all `diagnostic_history` rows ordered by `created_at` descending via Supabase; renders `HistoryList`
+  - [ ] 11.2 Create `src/app/history/page.tsx` as a Server Component; fetches all `diagnostics` rows ordered by `created_at` descending via Supabase; renders `HistoryList`
     - _Requirements: 7.2_
-  - [ ] 11.3 Create `src/app/history/[id]/page.tsx` as a Server Component; fetches single `diagnostic_history` row by id; renders full session inputs (board, components, pin config, code, error) and the saved `gemini_response` via `FindingsPanel`
+  - [ ] 11.3 Create `src/app/history/[id]/page.tsx` as a Server Component; fetches single `diagnostics` row by id; renders full session inputs (board, components, pin config, code, error) and the saved `gemini_response` via `FindingsPanel`
     - _Requirements: 7.3_
   - [ ]* 11.4 Write property test for history ordering
     - **Property 10: Diagnostic history is ordered newest-first**
@@ -135,7 +134,7 @@ Build the full CIRCIFLOW Next.js 16.5 application incrementally: foundation firs
     - Count of distinct component types (`components` table row count)
     - Count of active projects (`projects` table row count)
     - Count of out-of-stock components (`component_availability` where `available_quantity = 0`)
-    - Count of saved diagnostic sessions (`diagnostic_history` row count)
+    - Count of saved diagnostic sessions (`diagnostics` table row count)
   - Render four stat cards with the counts using Ghost Lab accent colors
   - Render navigation links to Inventory, Projects, Engineering AI, and History pages
   - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6_
