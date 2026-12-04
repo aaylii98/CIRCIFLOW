@@ -41,8 +41,7 @@ export default async function DashboardPage() {
         {cards.map((c) => (
           <Link key={c.label} href={c.href} style={{ textDecoration: "none" }}>
             <div className="card" style={{ cursor: "pointer", transition: "border-color .15s" }}
-              onMouseEnter={(e) => ((e.currentTarget as HTMLDivElement).style.borderColor = "var(--orange)")}
-              onMouseLeave={(e) => ((e.currentTarget as HTMLDivElement).style.borderColor = "var(--border)")}
+              
             >
               <div style={{ fontSize: "1.75rem", marginBottom: ".35rem" }}>{c.icon}</div>
               <div style={{ fontSize: "2rem", fontWeight: 800, color: "var(--orange)" }}>{c.value}</div>
